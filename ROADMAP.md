@@ -13,4 +13,4 @@
 ## Pendente
 - Painel: senha criada e config enviada em 12/12/2026. Falta o Vinicius testar o login e conferir no diagnóstico do painel se precisa de `ip_cabecalho` por causa da CDN.
 - "Resultados Completos.html" (página do site antigo) redireciona (301) para /resultados.html desde 12/12/2026; o arquivo continua no servidor.
-- Endereço, CEP e preço: mudança futura combinada com a dona.
+- Endereço retirado do site em 12/12/2026 a pedido da dona (sem rua, mapa e botão do Maps; o Google recebe só cidade e estado). Para voltar, preencher os campos de endereço no painel e o mapa em dados/site.padrao.json.
