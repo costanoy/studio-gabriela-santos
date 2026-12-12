@@ -11,6 +11,6 @@
 - `acervo/site-antigo-2026-12-12/`: cópia exata do site estático que estava no ar antes da publicação.
 
 ## Pendente
-- Senha do painel: o Vinicius roda `php ferramentas/criar-senha.php` e envia o `painel-config.php` para FORA do public_html, junto com a pasta `painel-dados/`. Até lá o painel mostra "ainda não configurado" e o site funciona normalmente.
+- Painel: senha criada e config enviada em 12/12/2026. Falta o Vinicius testar o login e conferir no diagnóstico do painel se precisa de `ip_cabecalho` por causa da CDN.
 - Arquivo antigo "Resultados Completos.html" (16 MB) ainda está no servidor: redirecionar para /resultados.html ou apagar.
 - Endereço, CEP e preço: mudança futura combinada com a dona.
