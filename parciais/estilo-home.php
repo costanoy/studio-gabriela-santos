@@ -65,7 +65,6 @@ parcial('estilo-base');
 /* Resultados */
 .res { padding: 96px 0; }
 .res-topo h2, .cursos-topo h2, .dep-topo h2, .contato h2 { margin-top: 16px; font-size: 36px; line-height: 1.1; letter-spacing: -.01em; }
-.res-ver-desktop { display: none; }
 #resultados-grid { margin-top: 48px; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: relative; }
 #resultados-grid::-webkit-scrollbar, #depoimentos-grid::-webkit-scrollbar { display: none; }
 #resultados-grid > * { flex: 0 0 82%; scroll-snap-align: start; }
@@ -203,7 +202,6 @@ parcial('estilo-base');
   .res { padding: 144px 0 120px; }
   .res-topo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
   .res-topo > div { grid-column: 1 / 10; }
-  .res-ver-desktop { display: inline-flex; grid-column: 10 / 13; justify-self: end; }
   #resultados-grid { margin-top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; overflow: visible; }
   #resultados-grid > * { flex: none; }
   #resultados .carrossel-ctl { display: none; }

@@ -129,8 +129,8 @@ test.describe('index.html', () => {
     expect(clip).toMatch(/inset/);
   });
 
-  test('Ver mais leva a resultados.html', async ({ page }, ti) => {
-    const link = isMobile(ti) ? page.locator('#ver-mais-mobile') : page.locator('#ver-mais-desktop');
+  test('Ver mais leva a resultados.html', async ({ page }) => {
+    const link = page.locator('#ver-mais-mobile');
     await link.scrollIntoViewIfNeeded(); await expect(link).toBeVisible();
     await Promise.all([page.waitForURL(/resultados\.html/), link.click()]);
     await expect(page.locator('h1')).toContainText(/resultados/i);

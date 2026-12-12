@@ -130,7 +130,6 @@ parcial('estilo-home');
           <p class="rotulo"><?= e($h['resultados']['rotulo']) ?></p>
           <h2><?= e($h['resultados']['titulo']) ?></h2>
         </div>
-        <a id="ver-mais-desktop" class="btn-texto res-ver-desktop" href="resultados.html"><span class="t"><?= e($h['resultados']['texto_ver_mais']) ?></span><?= $seta_ver_mais ?></a>
       </div>
       <div class="carrossel">
         <div id="resultados-grid">
