@@ -1,0 +1,4 @@
+# Site so de paginas: o servidor recusa qualquer PHP (V11, 19/11/2026)
+<FilesMatch "\.(php|phtml|phar)$">
+  Require all denied
+</FilesMatch>
