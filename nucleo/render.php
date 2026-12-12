@@ -101,12 +101,12 @@ function jsonld_negocio(array $c): array
     $base = url_base($c);
     $ct = $c['contato'];
     $seo = $c['seo'];
-    $endereco = [
-        '@type' => 'PostalAddress',
-        'streetAddress' => $ct['endereco_schema']['rua'],
-        'addressLocality' => $ct['endereco_schema']['cidade'],
-        'addressRegion' => $ct['endereco_schema']['uf'],
-    ];
+    $endereco = ['@type' => 'PostalAddress'];
+    if (trim((string) $ct['endereco_schema']['rua']) !== '') {
+        $endereco['streetAddress'] = $ct['endereco_schema']['rua'];
+    }
+    $endereco['addressLocality'] = $ct['endereco_schema']['cidade'];
+    $endereco['addressRegion'] = $ct['endereco_schema']['uf'];
     if (trim((string) ($ct['cep'] ?? '')) !== '') {
         $endereco['postalCode'] = $ct['cep'];
     }
@@ -138,9 +138,11 @@ function jsonld_negocio(array $c): array
             $base . '/' . url_midia($c['home']['sobre']['foto']['arquivo']),
         ],
         'address' => $endereco,
-        'geo' => ['@type' => 'GeoCoordinates', 'latitude' => $ct['geo']['lat'], 'longitude' => $ct['geo']['lng']],
-        'telephone' => '+' . $ct['whatsapp'],
     ];
+    if (is_array($ct['geo'] ?? null)) {
+        $dados['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => $ct['geo']['lat'], 'longitude' => $ct['geo']['lng']];
+    }
+    $dados['telephone'] = '+' . $ct['whatsapp'];
     $horarios = jsonld_horarios((string) $ct['horario_schema']);
     if ($horarios) {
         $dados['openingHoursSpecification'] = $horarios;
@@ -151,7 +153,9 @@ function jsonld_negocio(array $c): array
         $dados['priceRange'] = $seo['faixa_preco'];
     }
     $dados['sameAs'] = $perfis;
-    $dados['hasMap'] = $ct['maps_link'];
+    if (($ct['maps_link'] ?? '') !== '') {
+        $dados['hasMap'] = $ct['maps_link'];
+    }
     $dados['areaServed'] = $ct['endereco_schema']['cidade'] . ', ' . $ct['endereco_schema']['uf'];
     $dados['founder'] = ['@type' => 'Person', 'name' => 'Gabriela Santos'];
     return $dados;

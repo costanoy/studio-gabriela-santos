@@ -676,8 +676,8 @@
       { c: 'contato.whatsapp', rotulo: 'WhatsApp (só números)', dica: 'Com 55 + DDD + telefone. Exemplo: 5562984141116.', max: 15, digitos: true },
       { c: 'contato.whatsapp_exibicao', rotulo: 'Telefone como aparece escrito', dica: 'Exemplo: (62) 98414-1116', max: 30 },
       { c: 'contato.horario', rotulo: 'Horário de atendimento', max: 80 },
-      { c: 'contato.endereco_curto', rotulo: 'Endereço curto', dica: 'Aparece no rodapé e no cartão de contato.', max: 80 },
-      { c: 'contato.endereco_linhas', tipo: 'linhas', rotulo: 'Endereço completo', dica: 'Uma linha de endereço por linha (aperte Enter para a próxima).', max: 100, maxLinhas: 6 },
+      { c: 'contato.endereco_curto', rotulo: 'Endereço curto', dica: 'Aparece no rodapé. Deixe em branco para não mostrar endereço.', max: 80, opcional: true },
+      { c: 'contato.endereco_linhas', tipo: 'linhas', rotulo: 'Endereço completo', dica: 'Aparece na parte de contato. Uma linha por linha (aperte Enter para a próxima). Deixe em branco para não mostrar endereço.', max: 100, maxLinhas: 6 },
       { c: 'contato.mensagem_padrao', rotulo: 'Mensagem pronta do WhatsApp', dica: 'Já vem escrita quando a cliente toca no botão do WhatsApp.', max: 200, tipo: 'area', linhas: 3 }
     ] }
   ];

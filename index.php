@@ -267,13 +267,16 @@ parcial('estilo-home');
         <h2><?= e($h['contato_secao']['titulo']) ?></h2>
         <a href="<?= e($wa) ?>" target="_blank" rel="noopener" class="btn btn-claro btn-principal"><?= e($hero['botao_principal']) ?></a>
         <div class="contato-dados">
+<?php $linhas_endereco = array_values(array_filter($ct['endereco_linhas'], static fn ($l) => trim($l) !== '')); ?>
+<?php if ($linhas_endereco): ?>
           <div class="contato-dado">
             <?= $icone_pino ?>
             <div>
               <h3>Endereço</h3>
-              <p><?= implode('<br>', array_map('e', $ct['endereco_linhas'])) ?></p>
+              <p><?= implode('<br>', array_map('e', $linhas_endereco)) ?></p>
             </div>
           </div>
+<?php endif; ?>
           <div class="contato-dado">
             <?= $icone_relogio ?>
             <div>
@@ -291,12 +294,16 @@ parcial('estilo-home');
         </div>
       </div>
       <div class="contato-lado">
-        <div class="contato-mapa">
+        <div class="contato-mapa<?= $ct['maps_embed'] === '' ? ' sem-mapa' : '' ?>">
           <img class="mapa-mono" src="<?= e(url_midia($hero['imagem']['arquivo'])) ?>" alt="" aria-hidden="true" width="<?= (int) $hero['imagem']['largura'] ?>" height="<?= (int) $hero['imagem']['altura'] ?>" loading="lazy">
+<?php if ($ct['maps_embed'] !== ''): ?>
           <iframe src="<?= e($ct['maps_embed']) ?>" title="Localização do Studio Gabriela Santos" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<?php endif; ?>
         </div>
         <div class="contato-acoes">
+<?php if ($ct['maps_link'] !== ''): ?>
           <a href="<?= e($ct['maps_link']) ?>" target="_blank" rel="noopener" class="btn btn-contorno-claro">Abrir no Google Maps</a>
+<?php endif; ?>
           <a id="avaliacao-online-link" class="btn btn-contorno-claro" href="<?= e($ct['avaliacao_online']) ?>" target="_blank" rel="noopener">Avaliação Online</a>
         </div>
       </div>

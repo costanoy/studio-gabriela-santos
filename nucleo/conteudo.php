@@ -249,7 +249,7 @@ function conteudo_validar(array $c): array
     $texto($ct['whatsapp_exibicao'] ?? null, 'contato.whatsapp_exibicao', 30, 'O telefone exibido');
     $texto($ct['horario'] ?? null, 'contato.horario', 80, 'O horário');
     $texto($ct['mensagem_padrao'] ?? null, 'contato.mensagem_padrao', 200, 'A mensagem do WhatsApp');
-    $texto($ct['endereco_curto'] ?? null, 'contato.endereco_curto', 80, 'O endereço curto');
+    $texto($ct['endereco_curto'] ?? null, 'contato.endereco_curto', 80, 'O endereço curto', false);
     if (!is_array($ct['endereco_linhas'] ?? null) || !conteudo_eh_lista($ct['endereco_linhas'])) {
         $erro('contato.endereco_linhas', 'O endereço está no formato errado.');
     } else {
@@ -437,21 +437,26 @@ function conteudo_validar(array $c): array
     if (!is_array($es)) {
         $erro('contato.endereco_schema', 'O endereço para o Google está no formato errado.');
     } else {
-        $texto($es['rua'] ?? null, 'contato.endereco_schema.rua', 120, 'A rua do endereço do Google');
+        $texto($es['rua'] ?? null, 'contato.endereco_schema.rua', 120, 'A rua do endereço do Google', false);
         $texto($es['cidade'] ?? null, 'contato.endereco_schema.cidade', 80, 'A cidade do endereço do Google');
         $padrao($es['uf'] ?? null, 'contato.endereco_schema.uf', 'o estado', '/^[A-Z]{2}$/');
         $padrao($es['pais'] ?? null, 'contato.endereco_schema.pais', 'o país', '/^[A-Z]{2}$/');
     }
     $padrao($ct['horario_schema'] ?? null, 'contato.horario_schema', 'o horário para o Google', '/^[A-Za-z0-9:, -]{1,80}$/');
+    // Endereço, mapa e localização são opcionais: vazios, não aparecem no site nem no Google.
     $geo = $ct['geo'] ?? null;
-    foreach (['lat' => 90, 'lng' => 180] as $k => $lim) {
+    foreach ($geo === null ? [] : ['lat' => 90, 'lng' => 180] as $k => $lim) {
         $n = is_array($geo) ? ($geo[$k] ?? null) : null;
         if ((!is_int($n) && !is_float($n)) || abs($n) > $lim) {
             $erro("contato.geo.$k", 'A localização do mapa é inválida.');
         }
     }
-    $https($ct['maps_link'] ?? null, 'contato.maps_link', 'o link do mapa');
-    $https($ct['maps_embed'] ?? null, 'contato.maps_embed', 'o mapa da página', 'https://www.google.com/maps');
+    if (($ct['maps_link'] ?? null) !== '') {
+        $https($ct['maps_link'] ?? null, 'contato.maps_link', 'o link do mapa');
+    }
+    if (($ct['maps_embed'] ?? null) !== '') {
+        $https($ct['maps_embed'] ?? null, 'contato.maps_embed', 'o mapa da página', 'https://www.google.com/maps');
+    }
     $https($ct['avaliacao_online'] ?? null, 'contato.avaliacao_online', 'o link de avaliação');
     // Opcionais (só vão para o Google se preenchidos): CEP, outros perfis e faixa de preço.
     $cep = $ct['cep'] ?? '';

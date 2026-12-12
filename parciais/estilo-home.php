@@ -146,6 +146,8 @@ parcial('estilo-base');
 .contato-mapa { position: relative; width: 100%; min-height: 300px; border-radius: 4px; overflow: hidden; background: var(--cafe-escuro); }
 .mapa-mono { position: absolute; left: 50%; top: 50%; width: 90%; height: auto; transform: translate(-50%, -50%); opacity: .15; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 80%); mask-image: radial-gradient(closest-side, #000 40%, transparent 80%); }
 .contato-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Sem mapa: no celular o quadro decorativo some; no computador fica só o monograma, para equilibrar a coluna. */
+.contato-mapa.sem-mapa { display: none; }
 .contato-acoes { display: flex; flex-direction: column; gap: 12px; }
 
 /* Desktop */
@@ -239,6 +241,8 @@ parcial('estilo-base');
   .contato-info { grid-column: 1 / 7; }
   .contato-lado { grid-column: 8 / 13; }
   .contato-mapa { min-height: 440px; }
+  .contato-mapa.sem-mapa { display: block; min-height: 380px; }
+  .contato-mapa.sem-mapa .mapa-mono { opacity: .22; }
   .contato-acoes { flex-direction: row; }
   .contato-acoes .btn { flex: 1 1 0; padding-inline: 16px; }
   .contato-acoes .btn { white-space: nowrap; letter-spacing: .1em; }

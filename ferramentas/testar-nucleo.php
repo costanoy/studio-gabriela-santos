@@ -475,6 +475,21 @@ t(in_array('contato.avaliacao_online', $campos_ruins(function (&$x) { $x['contat
 t(in_array('contato.maps_embed', $campos_ruins(function (&$x) { $x['contato']['maps_embed'] = 'https://exemplo.com/maps'; }), true), 'mapa da página só aceita https://www.google.com/maps');
 t(in_array('contato.maps_embed', $campos_ruins(function (&$x) { $x['contato']['maps_embed'] = 'https://www.google.com.evil.com/maps'; }), true), 'mapa de domínio parecido é recusado');
 t(in_array('contato.geo.lat', $campos_ruins(function (&$x) { $x['contato']['geo']['lat'] = 'abc'; }), true), 'latitude que não é número é recusada');
+// Endereço e mapa opcionais (a dona pediu para tirar o endereço em 12/12/2026)
+$sem = conteudo_padrao();
+t($sem['contato']['endereco_linhas'] === [] && $sem['contato']['endereco_curto'] === '' && $sem['contato']['maps_embed'] === '' && $sem['contato']['geo'] === null, 'conteúdo padrão está sem endereço e sem mapa');
+$ld = jsonld_negocio($sem);
+t(!isset($ld['address']['streetAddress']) && !isset($ld['geo']) && !isset($ld['hasMap']) && $ld['address']['addressLocality'] === 'Goianésia', 'sem endereço, o Google recebe só cidade e estado');
+$com = conteudo_padrao();
+$com['contato']['endereco_linhas'] = ['Rua X, 10'];
+$com['contato']['endereco_curto'] = 'Rua X, 10';
+$com['contato']['endereco_schema']['rua'] = 'Rua X, 10';
+$com['contato']['geo'] = ['lat' => -15.3, 'lng' => -49.1];
+$com['contato']['maps_link'] = 'https://maps.app.goo.gl/abc';
+$com['contato']['maps_embed'] = 'https://www.google.com/maps?q=-15.3,-49.1&output=embed';
+t(conteudo_validar($com) === [], 'endereço e mapa preenchidos continuam válidos');
+$ld = jsonld_negocio($com);
+t(($ld['address']['streetAddress'] ?? '') === 'Rua X, 10' && isset($ld['geo']) && ($ld['hasMap'] ?? '') === 'https://maps.app.goo.gl/abc', 'com endereço, o Google recebe rua, mapa e localização');
 t(in_array('contato.instagram_usuario', $campos_ruins(function (&$x) { $x['contato']['instagram_usuario'] = 'a"><script>'; }), true), 'usuário do Instagram com símbolos é recusado');
 t(in_array('seo.url_base', $campos_ruins(function (&$x) { $x['seo']['url_base'] = 'ftp://x'; }), true), 'endereço do site só aceita https://');
 t(in_array('seo.titulo', $campos_ruins(function (&$x) { $x['seo']['titulo'] = ['lista']; }), true), 'título do Google que não é texto é recusado');

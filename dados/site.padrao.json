@@ -7,27 +7,19 @@
         "whatsapp_exibicao": "(62) 98414-1116",
         "mensagem_padrao": "Olá! Gostaria de agendar um horário no Studio Gabriela Santos.",
         "instagram_usuario": "gabisantos_estetica",
-        "endereco_linhas": [
-            "Rua 01, Q.31, L.03 — Palmeiras 1",
-            "Esquina com a Rua 12, dois portões pretos",
-            "Studio Jennifer Oliveira",
-            "Goianésia — GO"
-        ],
-        "endereco_curto": "Rua 01, Q.31, L.03 — Palmeiras 1",
+        "endereco_linhas": [],
+        "endereco_curto": "",
         "endereco_schema": {
-            "rua": "Rua 01, Q.31, L.03, Palmeiras 1",
+            "rua": "",
             "cidade": "Goianésia",
             "uf": "GO",
             "pais": "BR"
         },
         "horario": "Segunda à sexta, das 8h às 17h",
         "horario_schema": "Mo-Fr 08:00-17:00",
-        "geo": {
-            "lat": -15.33235,
-            "lng": -49.133907
-        },
-        "maps_link": "https://maps.app.goo.gl/SFJzFnDdAkket245A",
-        "maps_embed": "https://www.google.com/maps?q=-15.332350,-49.133907&output=embed",
+        "geo": null,
+        "maps_link": "",
+        "maps_embed": "",
         "avaliacao_online": "https://forms.gle/nkKaVqY9BxyV5XVPA",
         "cep": "",
         "perfis": []

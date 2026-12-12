@@ -39,7 +39,13 @@ $menu = [['#home', 'Início'], ['#sobre', 'Sobre'], ['#procedimentos', 'Procedim
           <div class="rodape-lista">
             <a href="<?= e(link_whatsapp($ct)) ?>" target="_blank" rel="noopener"><?= $zap ?><?= e($ct['whatsapp_exibicao']) ?></a>
             <a href="https://instagram.com/<?= e($ct['instagram_usuario']) ?>" target="_blank" rel="noopener"><?= $insta ?>@<?= e($ct['instagram_usuario']) ?></a>
+<?php if (trim($ct['endereco_curto']) !== ''): ?>
+<?php if ($ct['maps_link'] !== ''): ?>
             <a href="<?= e($ct['maps_link']) ?>" target="_blank" rel="noopener"><?= $pino ?><?= e($ct['endereco_curto']) ?></a>
+<?php else: ?>
+            <p class="rodape-linha"><?= $pino ?><?= e($ct['endereco_curto']) ?></p>
+<?php endif; ?>
+<?php endif; ?>
             <p class="rodape-linha"><?= $relogio ?><?= e($ct['horario']) ?></p>
           </div>
         </div>

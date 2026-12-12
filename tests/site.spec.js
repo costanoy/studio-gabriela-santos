@@ -144,14 +144,13 @@ test.describe('index.html', () => {
     expect(all.filter((h) => h.startsWith('https://wa.me/5562984141116')).length).toBeGreaterThanOrEqual(6);
     expect(all).toContain('https://instagram.com/gabisantos_estetica');
     expect(all).toContain('https://forms.gle/nkKaVqY9BxyV5XVPA');
-    expect(all).toContain('https://maps.app.goo.gl/SFJzFnDdAkket245A');
     for (const h of all) expect(h).toMatch(/^https:\/\/(wa\.me\/5562984141116|instagram\.com\/gabisantos_estetica|forms\.gle\/|maps\.app\.goo\.gl\/|www\.google\.com\/maps)/);
     await expect(page.locator('#avaliacao-online-link')).toHaveAttribute('href', /forms\.gle/);
   });
 
   test('links externos respondem (rede)', async ({ request }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'basta uma vez');
-    const urls = ['https://forms.gle/nkKaVqY9BxyV5XVPA', 'https://maps.app.goo.gl/SFJzFnDdAkket245A', 'https://wa.me/5562984141116', 'https://instagram.com/gabisantos_estetica'];
+    const urls = ['https://forms.gle/nkKaVqY9BxyV5XVPA', 'https://wa.me/5562984141116', 'https://instagram.com/gabisantos_estetica'];
     for (const u of urls) {
       try { const r = await request.get(u, { timeout: 15000 }); console.log('LINK', u, r.status()); expect(r.status()).toBeLessThan(500); }
       catch (e) { console.log('LINK sem resposta', u, e.message.slice(0, 80)); }
@@ -205,26 +204,19 @@ test.describe('index.html', () => {
     }
   });
 
-  test('mapa embed e botao Google Maps', async ({ page }) => {
-    await page.evaluate(() => document.getElementById('contato').scrollIntoView());
-    const f = page.locator('#contato iframe'); await f.scrollIntoViewIfNeeded();
-    await expect(f).toBeVisible();
-    await expect(f).toHaveAttribute('src', /google\.com\/maps\?q=-15\.33.*output=embed/);
-    await expect(f).toHaveAttribute('loading', 'lazy');
-    expect((await f.boundingBox()).height).toBeGreaterThan(200);
-    await expect(page.locator('#contato a[href*="maps.app.goo.gl"]')).toBeVisible();
-    await page.waitForTimeout(4000);
-    const fr = page.frames().find((x) => x.url().includes('google.com/maps'));
-    console.log('iframe do mapa carregou frame:', !!fr);
-    expect(fr, 'frame do mapa nao carregou (rede?)').toBeTruthy();
+  test('sem endereco: nenhum mapa, botao do Maps ou rua na pagina', async ({ page }) => {
+    await expect(page.locator('#contato iframe')).toHaveCount(0);
+    await expect(page.locator('a[href*="maps.app.goo.gl"], a[href*="google.com/maps"]')).toHaveCount(0);
+    await expect(page.locator('#contato h3', { hasText: 'Endereço' })).toHaveCount(0);
+    const html = await page.content();
+    expect(html).not.toMatch(/Rua 01|Palmeiras|Q\.31|streetAddress|GeoCoordinates|hasMap/);
+    await expect(page.locator('#avaliacao-online-link')).toBeVisible();
   });
 
   test('contato e rodape', async ({ page }) => {
-    await expect(page.locator('#contato')).toContainText(/Goian/i);
     const foot = page.locator('footer'); await foot.scrollIntoViewIfNeeded(); await expect(foot).toBeVisible();
     await expect(foot.locator('a[href^="https://wa.me/5562984141116"]').first()).toBeVisible();
     await expect(foot.locator('a[href*="instagram.com/gabisantos_estetica"]').first()).toBeVisible();
-    await expect(foot.locator('a[href*="maps.app.goo.gl"]').first()).toBeVisible();
     for (const id of ['sobre', 'procedimentos', 'resultados', 'cursos', 'depoimentos', 'contato']) expect(await foot.locator(`a[href="#${id}"]`).count()).toBeGreaterThan(0);
   });
 
@@ -395,7 +387,7 @@ test.describe('SEO tecnico', () => {
     const dados = await page.$$eval('script[type="application/ld+json"]', (n) => n.map((x) => JSON.parse(x.textContent)));
     const n = dados.find((d) => d['@type'] === 'BeautySalon'); expect(n).toBeTruthy();
     expect(n.description.length).toBeGreaterThan(40); expect(n.telephone).toMatch(/^\+55\d{10,11}$/);
-    expect(n.address.addressCountry).toBe('BR'); expect(typeof n.geo.latitude).toBe('number');
+    expect(n.address.addressCountry).toBe('BR'); expect(n.address.addressLocality).toBe('Goianésia'); expect(n.address.streetAddress).toBeUndefined(); expect(n.geo).toBeUndefined();
     expect(n.logo).toMatch(/^https:\/\/.+\/assets\/logo\.svg$/);
     expect(new Set(n.sameAs).size).toBe(n.sameAs.length);
     expect(n.postalCode).toBeUndefined(); expect(n.priceRange).toBeUndefined();
