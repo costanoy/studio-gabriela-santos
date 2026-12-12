@@ -12,5 +12,5 @@
 
 ## Pendente
 - Painel: senha criada e config enviada em 12/12/2026. Falta o Vinicius testar o login e conferir no diagnóstico do painel se precisa de `ip_cabecalho` por causa da CDN.
-- Arquivo antigo "Resultados Completos.html" (16 MB) ainda está no servidor: redirecionar para /resultados.html ou apagar.
+- "Resultados Completos.html" (página do site antigo) redireciona (301) para /resultados.html desde 12/12/2026; o arquivo continua no servidor.
 - Endereço, CEP e preço: mudança futura combinada com a dona.

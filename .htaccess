@@ -26,6 +26,8 @@ RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?] [NC]
 RewriteRule ^index\.(html|php)$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/resultados\.php[\s?] [NC]
 RewriteRule ^resultados\.php$ /resultados.html [R=301,L]
+# Página antiga "Resultados Completos.html" (site estático anterior) leva para a nova (301)
+RewriteRule ^Resultados(\s|%20)Completos\.html$ /resultados.html [R=301,L,NC]
 
 # O endereço público de resultados continua .html (igual ao de antes e ao sitemap)
 RewriteRule ^resultados\.html$ resultados.php [L]
