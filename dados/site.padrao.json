@@ -1,7 +1,7 @@
 {
     "versao_esquema": 1,
     "revisao": 0,
-    "atualizado_em": "2026-11-16T00:00:00-03:00",
+    "atualizado_em": "2026-12-12T00:00:00-03:00",
     "contato": {
         "whatsapp": "5562984141116",
         "whatsapp_exibicao": "(62) 98414-1116",
@@ -112,7 +112,6 @@
             },
             "video_paragrafos": [
                 "Mais do que oferecer procedimentos, buscamos proporcionar uma experiência de cuidado, bem-estar e confiança, respeitando o tempo e a evolução de cada cliente.",
-                "Seu corpo é único. Seu tratamento também deve ser.",
                 "Seja bem-vinda ao Studio Gabriela Santos, um espaço pensado para você se cuidar, se sentir bem e valorizar ainda mais a sua beleza."
             ],
             "saiba_mais": "Saiba mais sobre o studio"
@@ -163,6 +162,61 @@
             "titulo": "Resultados",
             "texto_ver_mais": "Ver mais"
         },
+        "individualizado": {
+            "rotulo": "Protocolo individualizado",
+            "titulo": "Seu corpo é único, o seu tratamento também deve ser.",
+            "texto": "Cada protocolo é montado depois de uma avaliação, de acordo com o que o seu corpo precisa.",
+            "itens": [
+                {
+                    "id": "ind-foto-1",
+                    "tipo": "foto",
+                    "rotulo": "Liposhape",
+                    "arquivo": "assets/results/individualizado-1.webp",
+                    "largura": 900,
+                    "altura": 1600,
+                    "alt": "Abdômen de frente, antes e depois do Liposhape",
+                    "antes_depois": true
+                },
+                {
+                    "id": "ind-foto-2",
+                    "tipo": "foto",
+                    "rotulo": "Liposhape",
+                    "arquivo": "assets/results/individualizado-2.webp",
+                    "largura": 900,
+                    "altura": 1600,
+                    "alt": "Abdômen de lado, antes e depois do Liposhape",
+                    "antes_depois": true
+                },
+                {
+                    "id": "ind-video-liposhape",
+                    "tipo": "video",
+                    "rotulo": "Liposhape",
+                    "arquivo": "assets/results/individualizado-liposhape.mp4",
+                    "poster": "assets/posteres/individualizado-liposhape.webp",
+                    "largura": 464,
+                    "altura": 832
+                },
+                {
+                    "id": "ind-foto-3",
+                    "tipo": "foto",
+                    "rotulo": "Corrente Fortalecedora",
+                    "arquivo": "assets/results/individualizado-3.webp",
+                    "largura": 720,
+                    "altura": 1280,
+                    "alt": "Abdômen de frente, antes e depois da corrente fortalecedora",
+                    "antes_depois": true
+                },
+                {
+                    "id": "ind-video-corrente",
+                    "tipo": "video",
+                    "rotulo": "Corrente Fortalecedora",
+                    "arquivo": "assets/results/individualizado-corrente.mp4",
+                    "poster": "assets/posteres/individualizado-corrente.webp",
+                    "largura": 464,
+                    "altura": 832
+                }
+            ]
+        },
         "cursos": {
             "rotulo": "Formação profissional",
             "titulo": "Cursos",
@@ -171,12 +225,11 @@
                 {
                     "id": "curso-metodo",
                     "titulo": "Método Gabriela Santos",
-                    "carga_horaria": "Carga horária: 10 horas",
+                    "carga_horaria": "Carga horária: 8 horas",
                     "descricao": "Domine as técnicas manuais mais lucrativas do mercado e aprenda a esculpir corpos com base científica e resultados imediatos.",
                     "mensagem_whatsapp": "Olá! Quero saber mais sobre o curso Método Gabriela Santos.",
                     "conteudo": [
                         "Drenagem linfática",
-                        "Massagem com ventosa (Liposhape)",
                         "Massagem com hiperfoco na respiração",
                         "3 técnicas manuais",
                         "Associações x manta térmica",
@@ -185,16 +238,31 @@
                     ],
                     "modulos": [
                         "Fundamentos da drenagem e otimização do sistema linfático",
-                        "Protocolo Liposhape / deslizamento com ventosa",
                         "Estética integrativa: manobras com foco respiratório",
                         "Associações estratégicas: potencialização metabólica com manta térmica",
                         "Prática clínica: demonstração minuciosa em pacientes modelo"
                     ]
                 },
                 {
+                    "id": "curso-liposhape",
+                    "titulo": "Método Gabriela Santos - Liposhape",
+                    "carga_horaria": "Carga horária: 8 horas",
+                    "descricao": "Domine as técnicas de ventosaterapia deslizante e técnicas manuais associadas, mais lucrativas do mercado e aprenda a esculpir corpos com base científica e resultados imediatos.",
+                    "mensagem_whatsapp": "Olá! Quero saber mais sobre o curso Método Gabriela Santos - Liposhape.",
+                    "conteudo": [
+                        "Liposhape/deslizamento com ventosa",
+                        "Diferenciar o uso no abdômen e no restante do corpo, como quadríceps, posterior e glúteos, para ativar a circulação e melhorar o aspecto da celulite",
+                        "Massagem com hiperfoco na respiração",
+                        "Associações x manta térmica",
+                        "Prática demonstrativa",
+                        "Prática em pacientes modelo"
+                    ],
+                    "modulos": []
+                },
+                {
                     "id": "curso-limpeza",
                     "titulo": "Limpeza de Pele",
-                    "carga_horaria": "Carga horária: 10 horas",
+                    "carga_horaria": "Carga horária: 8 horas",
                     "descricao": "Domine técnicas de limpeza de pele e torne-se referência no mercado da estética.",
                     "mensagem_whatsapp": "Olá! Quero saber mais sobre o curso Limpeza de Pele.",
                     "conteudo": [
@@ -246,6 +314,18 @@
                     "texto": "“Chocada 😮 Senti diferença no tornozelo também… tive que fechar a sandália em um furo a mais.”",
                     "autor": "Cliente do studio",
                     "servico": "Drenagem Linfática"
+                },
+                {
+                    "id": "dep-5",
+                    "texto": "“Oii, Gabi! Tudo bem? 💖💖 Quero compartilhar isso com vc! Desde 2019 guardando essa calça e agr ela finalmente me serviu de novo. Tô tão felizzz! Ela é muito especial pra mim, e dps que comecei a fazer as drenagens, ver que ela tá servindo certinha, sem me deixar desconfortável com meu corpo, tá sendo uma felicidade enorme pra mim!! Não fico sem mais! 🫣🤩💖”",
+                    "autor": "Cliente do studio",
+                    "servico": "Drenagem Linfática"
+                },
+                {
+                    "id": "dep-6",
+                    "texto": "“Eu estou extremamente feliz com o meu resultado. Sempre tive medo de injetáveis e sempre pensei que só resolvia com eles. Muito obrigada pelo seu profissionalismo e entrega. Você é luz.🫶🏻”",
+                    "autor": "Cliente do studio",
+                    "servico": ""
                 }
             ]
         },

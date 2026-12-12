@@ -440,7 +440,7 @@ test.describe('P2 resultados e enquadramento', () => {
   test('V10: a grade tem a ordem certa e Diagnóstico virou o link "Para o técnico" no rodapé', async ({ page }) => {
     await entrar(page);
     const ids = await page.locator('.cartoes > .cartao').evaluateAll((l) => l.map((x) => x.id));
-    expect(ids).toEqual(['cartao-resultados', 'cartao-textos', 'cartao-site', 'cartao-versoes', 'cartao-lixeira', 'cartao-ajuda']);
+    expect(ids).toEqual(['cartao-resultados', 'cartao-individualizado', 'cartao-textos', 'cartao-site', 'cartao-versoes', 'cartao-lixeira', 'cartao-ajuda']);
     const link = page.locator('#cartao-diagnostico');
     await expect(link).toHaveText('Para o técnico');
     expect(await page.locator('.cartoes #cartao-diagnostico').count()).toBe(0);
@@ -1123,7 +1123,7 @@ test.describe('P5 iPhone e ajuda', () => {
     await page.click('#cartao-ajuda');
     await expect(page).toHaveURL(/\/painel\/ajuda\.php/);
     await expect(page.locator('h1')).toHaveText('Ajuda');
-    await expect(page.locator('.ajuda-secao')).toHaveCount(7);
+    await expect(page.locator('.ajuda-secao')).toHaveCount(8);
     await expect(page.locator('body')).toContainText('Desfazer');
     // V5: a ajuda usa os nomes reais dos botões e não fala em "setas"
     const texto = await page.locator('body').innerText();
@@ -1178,5 +1178,205 @@ test.describe('T10 diagnóstico de IP', () => {
     await expect(page.locator('#diagnostico-ip')).toContainText('não está conseguindo ler o endereço real');
   });
 });
+
+// ===========================================================================
+// IND: tratamento individual (seção "Seu corpo é único" da home)
+// ===========================================================================
+test.describe('IND tratamento individual', () => {
+  const LINHAS = '#lista-individualizado .linha-res[data-id]';
+
+  /** Lê o conteúdo, aplica a mudança e salva pela API. */
+  async function salvarPorApi(page, mudar) {
+    const lido = await chamar(page, { acao: 'ler' });
+    mudar(lido.conteudo);
+    return chamar(page, { acao: 'salvar', conteudo: lido.conteudo, revisao: lido.revisao, resumo: 'Teste IND' });
+  }
+  const idsDaLista = (page) => page.locator(LINHAS).evaluateAll((l) => l.map((x) => x.getAttribute('data-id')));
+  async function itensLidos(page) { return (await chamar(page, { acao: 'ler' })).conteudo.home.individualizado.itens; }
+  function copias(item, n) { return Array.from({ length: n }, (_, i) => Object.assign({}, item, { id: 'ind-copia-' + (i + 1) })); }
+
+  test('lista: o cartão abre a tela com os 5 itens na ordem do JSON e Salvar começa desligado', async ({ page }) => {
+    const padrao = JSON.parse(fs.readFileSync(path.join(RAIZ, 'dados', 'site.padrao.json'), 'utf8')).home.individualizado.itens;
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await expect(page.locator(LINHAS)).toHaveCount(5);
+    expect(await idsDaLista(page)).toEqual(padrao.map((x) => x.id));
+    await expect(page.locator('#salvar')).toBeDisabled();
+    await expect(page.locator('#salvar')).toHaveText('Nada para salvar');
+  });
+
+  test('ordem: Descer na primeira linha, salvar, e o site mostra o segundo item primeiro', async ({ page }) => {
+    await entrar(page);
+    const antes = await itensLidos(page);
+    await page.click('#cartao-individualizado');
+    await page.locator(LINHAS).first().getByRole('button', { name: /^Descer/ }).click();
+    await expect(page.locator('#salvar')).toBeEnabled();
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    const depois = await itensLidos(page);
+    expect(depois[0].id).toBe(antes[1].id);
+    expect(depois[1].id).toBe(antes[0].id);
+    await page.goto('/');
+    await expect(page.locator('figure.ind-item').first().locator('img')).toHaveAttribute('src', new RegExp(antes[1].arquivo.split('/').pop()));
+  });
+
+  test('nova foto (stub): cria, vai para a tela do item, salva e entra no fim da lista', async ({ page }) => {
+    await semMidiaReal(page);
+    await page.addInitScript(STUB_MIDIA);
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await page.click('#ind-nova-foto');
+    await page.locator('[data-caminho$=".rotulo"] input').fill('Foto de teste');
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    const itens = await itensLidos(page);
+    expect(itens.length).toBe(6);
+    const novo = itens[5];
+    expect(novo.tipo).toBe('foto');
+    expect(novo.rotulo).toBe('Foto de teste');
+    expect(novo.antes_depois).toBe(true);
+    expect(novo.id).toMatch(/^ind-/);
+  });
+
+  test('novo vídeo (stub): salva com poster e a home usa preload none, playsinline e poster', async ({ page }) => {
+    await semMidiaReal(page);
+    await page.addInitScript(STUB_MIDIA);
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await page.click('#ind-novo-video');
+    await page.locator('[data-caminho$=".rotulo"] input').fill('Vídeo de teste');
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    const itens = await itensLidos(page);
+    const v = itens.find((x) => x.rotulo === 'Vídeo de teste');
+    expect(v.tipo).toBe('video');
+    expect(v.poster).toBe('assets/posteres/corrente-1.webp');
+    const html = await (await page.request.get('/')).text();
+    const tag = (html.match(/<video\b[^>]*>/gi) || []).find((t) => t.includes('corrente-1.mp4'));
+    expect(tag, 'a tag <video> do vídeo novo').toBeTruthy();
+    expect(tag).toContain('preload="none"');
+    expect(tag).toContain('playsinline');
+    expect(tag).toContain('poster=');
+  });
+
+  test('trocar a foto (stub): o arquivo muda e o nome continua', async ({ page }) => {
+    await semMidiaReal(page);
+    await page.addInitScript(STUB_MIDIA);
+    await entrar(page);
+    const antes = (await itensLidos(page))[0];
+    await page.click('#cartao-individualizado');
+    await page.locator(LINHAS).first().getByRole('button', { name: /^Editar/ }).click();
+    await page.click('#ind-trocar');
+    await expect(page.locator('#salvar')).toBeEnabled();
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    const depois = (await itensLidos(page))[0];
+    expect(depois.id).toBe(antes.id);
+    expect(depois.arquivo).not.toBe(antes.arquivo);
+    expect(depois.arquivo).toBe('assets/results/drenagem-antes1.webp');
+    expect(depois.rotulo).toBe(antes.rotulo);
+  });
+
+  test('etiquetas: desligar Antes e Depois na primeira foto tira as etiquetas da home', async ({ page }) => {
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await page.locator(LINHAS).first().getByRole('button', { name: /^Editar/ }).click();
+    const marca = page.locator('#ind-antes-depois');
+    await expect(marca).toBeChecked();
+    await marca.uncheck();
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    expect((await itensLidos(page))[0].antes_depois).toBe(false);
+    await page.goto('/');
+    const fig = page.locator('figure.ind-item').first();
+    await expect(fig).toHaveAttribute('data-tipo', 'foto');
+    await expect(fig.locator('.ind-antes')).toHaveCount(0);
+    await expect(fig.locator('.ind-depois')).toHaveCount(0);
+  });
+
+  test('apagar e Desfazer: a lista fica com 4 e Desfazer devolve os 5 na ordem original', async ({ page }) => {
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    const ordem = await idsDaLista(page);
+    await page.locator(LINHAS).first().getByRole('button', { name: /^Editar/ }).click();
+    await page.click('#ind-apagar');
+    await page.click('#modal-ok');
+    await expect(page.locator(LINHAS)).toHaveCount(4);
+    const aviso = page.locator('.toast');
+    await expect(aviso.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+    await aviso.getByRole('button', { name: 'Desfazer' }).click();
+    await expect(page.locator(LINHAS)).toHaveCount(5);
+    expect(await idsDaLista(page)).toEqual(ordem);
+  });
+
+  test('apagar e salvar: a API fica com 4 itens e a home com 4 figuras', async ({ page }) => {
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await page.locator(LINHAS).nth(1).getByRole('button', { name: /^Editar/ }).click();
+    await page.click('#ind-apagar');
+    await page.click('#modal-ok');
+    await expect(page.locator(LINHAS)).toHaveCount(4);
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    expect((await itensLidos(page)).length).toBe(4);
+    await page.goto('/');
+    await expect(page.locator('figure.ind-item')).toHaveCount(4);
+  });
+
+  test('seção vazia some da home', async ({ page }) => {
+    await entrar(page);
+    const r = await salvarPorApi(page, (c) => { c.home.individualizado.itens = []; });
+    expect(r.status).toBe(200);
+    await page.goto('/');
+    await expect(page.locator('#individualizado')).toHaveCount(0);
+  });
+
+  test('limite de 8: a API aceita 8 e recusa 9; com 8 a tela não oferece adicionar', async ({ page }) => {
+    await entrar(page);
+    const r8 = await salvarPorApi(page, (c) => { c.home.individualizado.itens = copias(c.home.individualizado.itens[0], 8); });
+    expect(r8.status).toBe(200);
+    await page.reload();
+    await page.click('#cartao-individualizado');
+    await expect(page.locator(LINHAS)).toHaveCount(8);
+    await expect(page.locator('#ind-nova-foto')).toHaveCount(0);
+    await expect(page.locator('#ind-novo-video')).toHaveCount(0);
+    await expect(page.locator('#conteudo-tela')).toContainText('Cabem até 8');
+    const r9 = await salvarPorApi(page, (c) => { c.home.individualizado.itens = copias(c.home.individualizado.itens[0], 9); });
+    expect(r9.status).toBe(422);
+    expect(r9.detalhes[0].campo).toBe('home.individualizado.itens');
+  });
+
+  test('o servidor recusa item ruim: vídeo sem poster e tipo gif', async ({ page }) => {
+    await entrar(page);
+    const semPoster = await salvarPorApi(page, (c) => { delete c.home.individualizado.itens[2].poster; });
+    expect(semPoster.status).toBe(422);
+    const gif = await salvarPorApi(page, (c) => { c.home.individualizado.itens[0].tipo = 'gif'; });
+    expect(gif.status).toBe(422);
+    expect((await itensLidos(page))[0].tipo).toBe('foto');
+  });
+
+  test('título: muda em Textos e aparece na home; vazio avisa perto do campo e não salva', async ({ page }) => {
+    await entrar(page);
+    const det = await abrirGrupo(page, 'individualizado');
+    const campo = det.locator('[data-caminho="home.individualizado.titulo"] input');
+    await campo.fill('');
+    await page.click('#salvar');
+    await expect(det.locator('[data-caminho="home.individualizado.titulo"] .msg-campo')).toContainText('não pode ficar vazio');
+    expect((await chamar(page, { acao: 'ler' })).revisao).toBe(0);
+    await campo.fill('Título de teste');
+    await page.click('#salvar');
+    await expect(page.locator('.toast')).toContainText('Salvo no site');
+    await page.goto('/');
+    await expect(page.locator('#individualizado h2')).toHaveText('Título de teste');
+  });
+
+  test('atalho: Mudar o título desta parte abre Textos com o grupo já aberto', async ({ page }) => {
+    await entrar(page);
+    await page.click('#cartao-individualizado');
+    await page.click('#ind-mudar-titulo');
+    await expect(page.locator('#grupo-individualizado')).toHaveJSProperty('open', true);
+  });
+});
+
 
 // @@FIM

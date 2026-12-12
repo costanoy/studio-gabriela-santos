@@ -207,6 +207,7 @@
     fotos: ['M4 5h16v14H4z', 'M4 16l5-5 4 4 3-3 4 4', 'M9 9.5a1 1 0 1 0 0.01 0'],
     versoes: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3 2'],
     ajuda: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7', 'M12 17h.01'],
+    individual: ['M4 5h16v14H4z', 'M10 9l5 3-5 3z'],
     lixeira: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5', 'M14 11v5']
   };
   function icone(nome) {
@@ -240,7 +241,7 @@
                 S.apagados = []; limparPilhas();
                 S.resumo = ['Recuperou mudanças guardadas'];
                 rascunhoApagar();
-                ir(rasc.tela === 'resultados' ? 'resultados' : 'textos');
+                ir(rasc.tela === 'resultados' ? 'resultados' : (rasc.tela === 'individualizado' || rasc.tela === 'indItem') ? 'individualizado' : 'textos');
               };
               // Se o site mudou desde que o rascunho foi guardado (ex.: outra pessoa salvou), pede um sim claro
               if (!difere) { recuperar(); return; }
@@ -256,7 +257,7 @@
     raiz.appendChild(h('p', { class: 'dica', text: 'O que você quer fazer?' }));
     var grade = h('div', { class: 'cartoes' });
     // Ordem fixa: Antes e depois, Textos, (outros de conteúdo), Ver o site, Versões, Lixeira, Ajuda
-    var ORDEM = ['cartao-resultados', 'cartao-textos', 'cartao-site', 'cartao-versoes', 'cartao-lixeira', 'cartao-ajuda'];
+    var ORDEM = ['cartao-resultados', 'cartao-individualizado', 'cartao-textos', 'cartao-site', 'cartao-versoes', 'cartao-lixeira', 'cartao-ajuda'];
     function pos(c) { var i = ORDEM.indexOf(c.id); return i < 0 ? 2.5 : i; }
     CARTOES.map(function (c, i) { return { c: c, i: i }; })
       .sort(function (x, y) { return (pos(x.c) - pos(y.c)) || (x.i - y.i); })
@@ -642,13 +643,18 @@
           { c: 'texto', rotulo: 'Explicação', max: 600, tipo: 'area', linhas: 5 }
         ] }
     ] },
+    { id: 'individualizado', titulo: 'Tratamento individual', texto: 'Título da parte "Seu corpo é único"', campos: [
+      { c: 'home.individualizado.rotulo', rotulo: 'Palavra pequena acima do título', dica: 'Pode ficar em branco.', max: 40, opcional: true },
+      { c: 'home.individualizado.titulo', rotulo: 'Título da seção', max: 80 },
+      { c: 'home.individualizado.texto', rotulo: 'Frase embaixo do título', dica: 'Pode ficar em branco.', max: 200, tipo: 'area', linhas: 3, opcional: true }
+    ] },
     { id: 'cursos', titulo: 'Cursos', texto: 'Formações para profissionais', campos: [
       { c: 'home.cursos.titulo', rotulo: 'Título da seção', max: 80 },
       { c: 'home.cursos.descricao', rotulo: 'Texto de apresentação dos cursos', max: 600, tipo: 'area' },
       { c: 'home.cursos.itens', tipo: 'lista-itens', titulo: 'Cursos', nome: 'Curso', maxItens: 4,
         campos: [
           { c: 'titulo', rotulo: 'Nome do curso', max: 80 },
-          { c: 'carga_horaria', rotulo: 'Carga horária', dica: 'Exemplo: Carga horária: 10 horas', max: 80 },
+          { c: 'carga_horaria', rotulo: 'Carga horária', dica: 'Exemplo: Carga horária: 8 horas', max: 80 },
           { c: 'descricao', rotulo: 'Descrição do curso', max: 600, tipo: 'area', linhas: 5 },
           { c: 'mensagem_whatsapp', rotulo: 'Mensagem pronta do WhatsApp', dica: 'É o que já vem escrito quando a cliente toca em "Quero saber mais".', max: 200, tipo: 'area', linhas: 3 }
         ] }
@@ -695,6 +701,7 @@
 
   var abertos = {};
   TELAS.textos = function (raiz) {
+    secInd();
     raiz.appendChild(topo('Textos do site', 'home'));
     var corpo = h('main', { id: 'conteudo-tela' });
     corpo.appendChild(h('p', { class: 'dica', text: 'Toque em um assunto para editar. Embaixo de cada campo aparece quantas letras cabem.' }));
@@ -942,6 +949,165 @@
     raiz.appendChild(barraAcao('Salvar no site'));
   };
   CARTOES.push({ id: 'cartao-resultados', icone: 'fotos', titulo: 'Antes e depois', texto: 'Fotos, vídeos, ordem e enquadramento', ir: function () { ir('resultados'); } });
+
+  // ---------------------------------------------------------------------------
+  // Tratamento individual: fotos e vídeos da parte "Seu corpo é único"
+  // ---------------------------------------------------------------------------
+  var LIMITE_IND = 8;
+  /** Garante que a seção existe (rascunho antigo, versão antiga) e devolve ela. */
+  function secInd() {
+    var home = S.c.home;
+    var s = home.individualizado;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) {
+      s = home.individualizado = { rotulo: '', titulo: 'Seu corpo é único, o seu tratamento também deve ser.', texto: '', itens: [] };
+    }
+    if (!Array.isArray(s.itens)) s.itens = [];
+    return s;
+  }
+  function indLista() { return secInd().itens; }
+  function indNome(i) { return i.rotulo || (i.tipo === 'video' ? 'Vídeo sem nome' : 'Foto sem nome'); }
+  function indAchar(id) {
+    var l = indLista();
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return i;
+    return -1;
+  }
+
+  TELAS.individualizado = function (raiz) {
+    var lista = indLista();
+    raiz.appendChild(topo('Tratamento individual', 'home'));
+    var corpo = h('main', { id: 'conteudo-tela' });
+    corpo.appendChild(h('p', { class: 'dica', text: 'Estas fotos e vídeos aparecem na página inicial, na parte "Seu corpo é único". Use Subir e Descer para mudar a ordem.' }));
+    corpo.appendChild(h('button', { class: 'botao botao-leve', type: 'button', id: 'ind-mudar-titulo', text: 'Mudar o título desta parte', on: { click: function () {
+      abertos.individualizado = true;
+      ir('textos');
+    } } }));
+
+    var caixa = h('div', { class: 'lista-resultados', id: 'lista-individualizado' });
+    if (!lista.length) caixa.appendChild(h('p', { class: 'vazio', text: 'Nenhuma foto ou vídeo. Esta parte não aparece no site enquanto estiver vazia.' }));
+    lista.forEach(function (item, n) {
+      var nome = indNome(item);
+      var foto = item.tipo === 'video' ? item.poster : item.arquivo;
+      var sobe = botaoPequeno('↑ Subir', function () { indMover(item, -1); }, 'Subir ' + nome);
+      var desce = botaoPequeno('↓ Descer', function () { indMover(item, 1); }, 'Descer ' + nome);
+      sobe.disabled = n === 0;
+      desce.disabled = n === lista.length - 1;
+      var acoes = h('div', { class: 'acoes-item' },
+        h('button', { class: 'botao', type: 'button', text: 'Editar', attrs: { 'aria-label': 'Editar ' + nome }, on: { click: function () { ir('indItem', { id: item.id }); } } }),
+        sobe, desce);
+      caixa.appendChild(h('div', { class: 'linha-res com-acoes', attrs: { 'data-id': item.id } },
+        h('img', { class: 'miniatura', src: urlFoto(foto), alt: '' }),
+        h('div', { class: 'linha-res-corpo' },
+          h('strong', { text: nome }),
+          h('span', { class: 'dica', text: item.tipo === 'video' ? 'Vídeo' : 'Foto' })),
+        acoes));
+    });
+    corpo.appendChild(caixa);
+
+    var progresso = h('p', { class: 'dica', id: 'progresso-midia', attrs: { role: 'status' } });
+    if (lista.length >= LIMITE_IND) {
+      corpo.appendChild(h('p', { class: 'dica', text: 'Cabem até ' + LIMITE_IND + ' fotos e vídeos. Apague um para colocar outro.' }));
+    } else {
+      corpo.appendChild(h('div', { class: 'linha-botoes' },
+        h('button', { class: 'botao botao-principal', type: 'button', id: 'ind-nova-foto', text: '+ Nova foto', on: { click: function () {
+          pedirMidia('foto', progresso, function (r) {
+            var novo = { id: codigoNovo('ind'), tipo: 'foto', rotulo: '', arquivo: r.arquivo, largura: r.largura, altura: r.altura, alt: '', antes_depois: true };
+            indLista().push(novo);
+            mudou('Adicionou uma foto em Tratamento individual');
+            ir('indItem', { id: novo.id });
+          });
+        } } }),
+        h('button', { class: 'botao', type: 'button', id: 'ind-novo-video', text: '+ Novo vídeo', on: { click: function () {
+          pedirMidia('video', progresso, function (r) {
+            var novo = { id: codigoNovo('ind'), tipo: 'video', rotulo: '', arquivo: r.arquivo, poster: r.poster, largura: r.largura, altura: r.altura };
+            indLista().push(novo);
+            mudou('Adicionou um vídeo em Tratamento individual');
+            ir('indItem', { id: novo.id });
+          });
+        } } })));
+    }
+    corpo.appendChild(progresso);
+    raiz.appendChild(corpo);
+    raiz.appendChild(barraAcao('Salvar no site'));
+  };
+  CARTOES.push({ id: 'cartao-individualizado', icone: 'individual', titulo: 'Tratamento individual', texto: 'Fotos e vídeos de "Seu corpo é único"', ir: function () { ir('individualizado'); } });
+
+  function indMover(item, delta) {
+    var l = indLista();
+    var i = l.indexOf(item);
+    var j = i + delta;
+    if (i < 0 || j < 0 || j >= l.length) return;
+    l[i] = l[j];
+    l[j] = item;
+    mudou('Mudou a ordem em Tratamento individual');
+    var y = window.scrollY;
+    desenhar();
+    window.scrollTo(0, y);
+  }
+
+  function indApagar(item) {
+    var nome = indNome(item);
+    return confirmar({
+      titulo: 'Apagar "' + nome + '"?',
+      texto: 'Ele só sai do site quando você tocar em Salvar no site. Logo depois de apagar aparece o botão Desfazer.',
+      ok: 'Apagar',
+      perigo: true
+    }).then(function (sim) {
+      if (!sim) return;
+      var l = indLista();
+      var pos = l.indexOf(item);
+      if (pos < 0) return;
+      l.splice(pos, 1);
+      mudou('Apagou ' + nome + ' de Tratamento individual');
+      ir('individualizado');
+      toast('"' + nome + '" saiu da lista. Toque em Salvar no site para valer.', { texto: 'Desfazer', fazer: function () {
+        var atual = indLista();
+        if (atual.indexOf(item) < 0) atual.splice(Math.min(pos, atual.length), 0, item);
+        mudou('Desfez a exclusão em Tratamento individual');
+        if (S.tela === 'individualizado') desenhar();
+      } }, 10);
+    });
+  }
+
+  TELAS.indItem = function (raiz) {
+    var a = S.arg || {};
+    var idx = indAchar(a.id);
+    if (idx < 0) { ir('individualizado'); return; }
+    var item = indLista()[idx];
+    var video = item.tipo === 'video';
+    raiz.appendChild(topo(video ? 'Editar vídeo' : 'Editar foto', 'individualizado'));
+    var corpo = h('main', { id: 'conteudo-tela' });
+    var progresso = h('p', { class: 'dica', id: 'progresso-midia', attrs: { role: 'status' } });
+
+    corpo.appendChild(campoTexto('home.individualizado.itens.' + idx + '.rotulo', {
+      rotulo: 'Nome do tratamento',
+      dica: 'Aparece embaixo da foto ou do vídeo, no site. Exemplo: Liposhape. Pode ficar em branco.',
+      max: 40, opcional: true,
+      aoMudar: function () { mudou('Mudou um nome em Tratamento individual'); }
+    }));
+    corpo.appendChild(h('img', { class: 'miniatura grande', src: urlFoto(video ? item.poster : item.arquivo), alt: video ? 'Capa do vídeo' : '' }));
+    corpo.appendChild(h('button', { class: 'botao botao-bloco', type: 'button', id: 'ind-trocar', text: video ? 'Trocar o vídeo' : 'Trocar a foto', on: { click: function () {
+      pedirMidia(video ? 'video' : 'foto', progresso, function (r) {
+        item.arquivo = r.arquivo; item.largura = r.largura; item.altura = r.altura;
+        if (video) item.poster = r.poster;
+        mudou(video ? 'Trocou um vídeo em Tratamento individual' : 'Trocou uma foto em Tratamento individual');
+        desenhar();
+      });
+    } } }));
+    corpo.appendChild(progresso);
+    if (!video) {
+      corpo.appendChild(caixaMarcar('ind-antes-depois', 'Mostrar as palavras Antes (em cima) e Depois (embaixo)', item.antes_depois, function (v) {
+        item.antes_depois = !!v;
+        mudou('Mudou as etiquetas de uma foto em Tratamento individual');
+      }));
+      corpo.appendChild(h('p', { class: 'dica', text: 'Deixe ligado quando a foto for uma montagem com o antes em cima e o depois embaixo.' }));
+    }
+    var zona = h('section', { class: 'zona-apagar' });
+    zona.appendChild(h('h2', { text: 'Apagar' }));
+    zona.appendChild(h('button', { class: 'botao botao-perigo botao-bloco', type: 'button', id: 'ind-apagar', text: video ? 'Apagar este vídeo' : 'Apagar esta foto', on: { click: function () { indApagar(item); } } }));
+    corpo.appendChild(zona);
+    raiz.appendChild(corpo);
+    raiz.appendChild(barraAcao('Salvar no site'));
+  };
 
   // --- Novo antes e depois / novo vídeo ---
   function iniciarNovo(tipo) {

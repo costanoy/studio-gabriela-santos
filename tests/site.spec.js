@@ -166,7 +166,8 @@ test.describe('index.html', () => {
       await page.locator(`#${id}-arrow-left`).click({ force: true });
       await expect.poll(() => grid.evaluate((g) => Math.abs(g.scrollLeft - g.children[0].offsetLeft)), { timeout: 4000 }).toBeLessThan(5);
     }
-    expect(await page.locator('#depoimentos-grid').evaluate((g) => g.children.length)).toBe(4);
+    const json = JSON.parse(fs.readFileSync(path.join(ROOT, 'dados/site.padrao.json'), 'utf8'));
+    expect(await page.locator('#depoimentos-grid').evaluate((g) => g.children.length)).toBe(json.home.depoimentos.itens.length);
   });
 
   test('carrossel de resultados (setas no celular)', async ({ page }, ti) => {
@@ -185,7 +186,7 @@ test.describe('index.html', () => {
   });
 
   test('cursos: ver descricao completa abre e fecha', async ({ page }) => {
-    for (const id of ['curso-metodo', 'curso-limpeza']) {
+    for (const id of ['curso-metodo', 'curso-liposhape', 'curso-limpeza']) {
       const el = page.locator('#' + id); const btn = page.locator(`button[onclick*="${id}"]`);
       await btn.scrollIntoViewIfNeeded(); await expect(el).toBeHidden();
       await btn.click(); await expect(el).toBeVisible(); await expect(btn).toHaveText('Fechar descrição');
@@ -266,7 +267,7 @@ test.describe('video da home', () => {
   test('toca ao clicar no overlay e pausa ao clicar de novo', async ({ page }) => {
     await page.goto('/index.html');
     const v = page.locator('#apresentacao-video'); await v.scrollIntoViewIfNeeded();
-    const ov = page.locator('button.video-play');
+    const ov = page.locator('#sobre-video-block button.video-play');
     await ov.click();
     const played = await page.waitForFunction(() => { const e = document.getElementById('apresentacao-video'); return e.currentTime > 0.3 && !e.paused; }, null, { timeout: 15000 }).then(() => true).catch(() => false);
     const info = await v.evaluate((e) => ({ err: e.error && e.error.code, rs: e.readyState, ns: e.networkState, t: e.currentTime, w: e.videoWidth }));

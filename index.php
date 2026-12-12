@@ -20,6 +20,11 @@ $icone_pino = $ic('<path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 
 $icone_relogio = $ic('<circle cx="12" cy="12" r="8.5" stroke="#E3C9A8" stroke-width="1.4"></circle><path d="M12 7.5V12l3 2" stroke="#E3C9A8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>');
 $icone_insta = $ic('<rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="#E3C9A8" stroke-width="1.4"></rect><circle cx="12" cy="12" r="4" stroke="#E3C9A8" stroke-width="1.4"></circle><circle cx="17.2" cy="6.8" r="1" fill="#E3C9A8"></circle>');
 $seta_ver_mais = '<svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true"><path d="M1 6h20M16 1l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+$ind = $h['individualizado'] ?? [];
+$ind_itens = array_values(array_filter((array) ($ind['itens'] ?? []), static fn($i) => is_array($i)
+    && in_array($i['tipo'] ?? '', ['foto', 'video'], true)
+    && is_string($i['arquivo'] ?? null) && $i['arquivo'] !== ''
+    && (($i['tipo'] ?? '') !== 'video' || (is_string($i['poster'] ?? null) && $i['poster'] !== ''))));
 $vl = (int) ($sobre['video']['largura'] ?? 0) ?: 576;
 $va = (int) ($sobre['video']['altura'] ?? 0) ?: 1024;
 
@@ -146,6 +151,33 @@ parcial('estilo-home');
     </div>
   </section>
 
+  <?php if ($ind_itens): ?>
+  <section id="individualizado" class="ind reveal">
+    <div class="contem">
+      <div class="ind-topo">
+<?php if (trim((string) ($ind['rotulo'] ?? '')) !== ''): ?>
+        <p class="rotulo"><?= e($ind['rotulo']) ?></p>
+<?php endif; ?>
+        <h2><?= e($ind['titulo'] ?? '') ?></h2>
+<?php if (trim((string) ($ind['texto'] ?? '')) !== ''): ?>
+        <p class="ind-apoio"><?= e($ind['texto']) ?></p>
+<?php endif; ?>
+      </div>
+      <div class="carrossel">
+        <div id="individualizado-grid">
+<?php foreach ($ind_itens as $item): parcial('midia-vertical', ['item' => $item]); endforeach; ?>
+        </div>
+        <div class="carrossel-ctl">
+          <button type="button" class="mobile-scroll-arrow" onclick="scrollByCard('individualizado-grid', -1)" aria-label="Ver fotos e vídeos anteriores"><?= $seta_esq ?></button>
+          <span class="carrossel-contador" data-grid="individualizado-grid"></span>
+          <button type="button" class="mobile-scroll-arrow" onclick="scrollByCard('individualizado-grid', 1)" aria-label="Ver mais fotos e vídeos"><?= $seta_dir ?></button>
+        </div>
+      </div>
+      <a id="individualizado-cta" class="btn btn-claro" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= e($hero['botao_principal']) ?></a>
+    </div>
+  </section>
+  <?php endif; ?>
+
   <section id="cursos" class="cursos reveal">
     <div class="contem">
       <div class="cursos-topo">
@@ -166,27 +198,38 @@ parcial('estilo-home');
             </div>
             <div class="curso-acoes">
               <a href="<?= e(link_whatsapp($ct, $curso['mensagem_whatsapp'])) ?>" target="_blank" rel="noopener" class="btn btn-marrom">Chamar no WhatsApp</a>
+<?php if (!empty($curso['conteudo']) || !empty($curso['modulos'])): ?>
               <button type="button" onclick="toggleCurso('<?= e($curso['id']) ?>', this)" aria-expanded="false" aria-controls="<?= e($curso['id']) ?>" class="curso-toggle">Ver descrição completa</button>
+<?php endif; ?>
             </div>
           </div>
-          <div id="<?= e($curso['id']) ?>" class="curso-detalhe" style="display:none;">
+<?php
+  $c_conteudo = (array) ($curso['conteudo'] ?? []);
+  $c_modulos = (array) ($curso['modulos'] ?? []);
+  $c_unico = (bool) $c_conteudo !== (bool) $c_modulos;
+  if ($c_conteudo || $c_modulos): ?>
+          <div id="<?= e($curso['id']) ?>" class="curso-detalhe<?= $c_unico ? ' curso-detalhe-unico' : '' ?>" style="display:none;">
+<?php if ($c_conteudo): ?>
             <div>
               <h4>Conteúdo programático</h4>
               <ul>
-<?php foreach ($curso['conteudo'] as $li): ?>
+<?php foreach ($c_conteudo as $li): ?>
                 <li><?= e($li) ?></li>
 <?php endforeach; ?>
               </ul>
             </div>
+<?php endif; if ($c_modulos): ?>
             <div>
               <h4>Módulos</h4>
               <ul>
-<?php foreach ($curso['modulos'] as $li): ?>
+<?php foreach ($c_modulos as $li): ?>
                 <li><?= e($li) ?></li>
 <?php endforeach; ?>
               </ul>
             </div>
+<?php endif; ?>
           </div>
+<?php endif; ?>
         </div>
 <?php endforeach; ?>
       </div>
@@ -205,7 +248,7 @@ parcial('estilo-home');
           <figure class="dep-item" style="margin:0;">
             <div class="dep-estrelas" aria-hidden="true"><?= str_repeat($estrela, 5) ?></div>
             <blockquote class="dep-texto" style="margin:0;"><?= e($dep['texto']) ?></blockquote>
-            <figcaption class="dep-autor"><b><?= e($dep['autor']) ?></b><span><?= e($dep['servico']) ?></span></figcaption>
+            <figcaption class="dep-autor"><b><?= e($dep['autor']) ?></b><?php $dep_serv = trim((string) ($dep['servico'] ?? '')); if ($dep_serv !== ''): ?><span><?= e($dep_serv) ?></span><?php endif; ?></figcaption>
           </figure>
 <?php endforeach; ?>
         </div>

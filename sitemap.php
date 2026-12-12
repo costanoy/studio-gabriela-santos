@@ -26,6 +26,12 @@ foreach (resultados_home($c) as $i) {
     $home[] = $i['antes']['arquivo'] ?? null;
     $home[] = $i['depois']['arquivo'] ?? null;
 }
+foreach ((array) ($c['home']['individualizado']['itens'] ?? []) as $i) {
+    if (!is_array($i)) {
+        continue;
+    }
+    $home[] = ($i['tipo'] ?? '') === 'video' ? ($i['poster'] ?? null) : ($i['arquivo'] ?? null);
+}
 $res = [];
 foreach (resultados_por_categoria($c) as $g) {
     foreach ($g['itens'] as $i) {

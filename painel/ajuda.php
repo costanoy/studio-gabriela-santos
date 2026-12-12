@@ -41,6 +41,15 @@ $secoes = [
         'Para trocar a foto, toque em Trocar esta foto e escolha outra da sua galeria.',
         'Confira como fica no site mais abaixo e toque em Salvar no site.',
     ]],
+    ['Fotos e vídeos de "Seu corpo é único"', [
+        'Na tela inicial, toque em Tratamento individual.',
+        'Para colocar uma foto ou um vídeo, toque em + Nova foto ou + Novo vídeo e escolha na sua galeria. Cabem até 8.',
+        'Escreva o nome do tratamento. Ele aparece embaixo da foto, no site.',
+        'Se a foto for uma montagem com o antes em cima e o depois embaixo, deixe ligado o botão que mostra as palavras Antes e Depois.',
+        'Para trocar ou apagar, toque em Editar na linha da foto ou do vídeo.',
+        'Para mudar o título desta parte, toque em Mudar o título desta parte.',
+        'Toque em Salvar no site.',
+    ]],
     ['Apagar e desfazer', [
         'Toque em Editar no item. O botão vermelho Apagar fica no fim da tela. O painel pergunta se você tem certeza e mostra o nome.',
         'Depois de apagar, a lista mostra o aviso 1 item será apagado. O site ainda não mudou. Se desistir, toque em Não apagar.',

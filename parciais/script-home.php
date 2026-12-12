@@ -82,7 +82,7 @@ function atualizarContadores() {
     if (a.cards.length) el.textContent = (a.idx + 1) + ' de ' + a.cards.length;
   });
 }
-['resultados-grid', 'depoimentos-grid'].forEach(function (id) {
+['resultados-grid', 'individualizado-grid', 'depoimentos-grid'].forEach(function (id) {
   const g = document.getElementById(id);
   if (g) g.addEventListener('scroll', atualizarContadores, { passive: true });
 });

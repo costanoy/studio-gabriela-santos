@@ -483,6 +483,40 @@ t(in_array('marca.logo_texto.arquivo', $campos_ruins(function (&$x) { $x['marca'
 t(in_array('resultados.itens.0.na_home', $campos_ruins(function (&$x) { $x['resultados']['itens'][0]['na_home'] = 'sim'; }), true), 'na_home que não é verdadeiro/falso é recusado');
 t(in_array('home.hero.imagem.altura', $campos_ruins(function (&$x) { $x['home']['hero']['imagem']['altura'] = null; }), true), 'altura da imagem do topo ausente é recusada');
 
+echo "\nAlterações da dona (dez/2026)\n";
+$cs = $padrao['home']['cursos']['itens'];
+$por_id = [];
+foreach ($cs as $cc) { $por_id[$cc['id']] = $cc; }
+t(array_column($cs, 'id') === ['curso-metodo', 'curso-liposhape', 'curso-limpeza'], 'padrão tem 3 cursos na ordem certa');
+t(count(array_filter($cs, fn($cc) => $cc['carga_horaria'] === 'Carga horária: 8 horas')) === 3, 'os 3 cursos têm carga horária de 8 horas');
+t(!array_filter(array_merge($por_id['curso-metodo']['conteudo'], $por_id['curso-metodo']['modulos']), fn($i) => stripos($i, 'ventosa') !== false), 'curso-metodo não cita mais ventosa');
+t(count($por_id['curso-liposhape']['conteudo']) === 6 && $por_id['curso-liposhape']['modulos'] === [], 'curso-liposhape tem 6 itens e nenhum módulo');
+$deps = $padrao['home']['depoimentos']['itens'];
+t(count($deps) === 6 && !array_filter($deps, fn($d) => mb_strlen($d['texto']) > 400), 'padrão tem 6 depoimentos, todos com até 400 letras');
+t(end($deps)['servico'] === '' && conteudo_validar($padrao) === [], 'último depoimento sem serviço e o padrão continua válido');
+$itens_ind = $padrao['home']['individualizado']['itens'] ?? [];
+$faltam = [];
+foreach ($itens_ind as $ii) {
+    foreach (['arquivo', 'poster'] as $k) {
+        if (isset($ii[$k]) && !is_file(RAIZ . '/' . $ii[$k])) { $faltam[] = $ii[$k]; }
+    }
+}
+t(count($itens_ind) === 5 && !$faltam, 'individualizado tem 5 itens e todos os arquivos existem');
+t(!$campos_ruins(function (&$x) { unset($x['home']['individualizado']); }), 'padrão sem home.individualizado é válido');
+t(in_array('home.individualizado.itens.0.tipo', $campos_ruins(function (&$x) { $x['home']['individualizado']['itens'][0]['tipo'] = 'gif'; }), true), 'tipo gif é recusado');
+t(in_array('home.individualizado.itens', $campos_ruins(function (&$x) {
+    $it = $x['home']['individualizado']['itens'];
+    for ($k = 0; $k < 4; $k++) { $c0 = $it[0]; $c0['id'] = 'ind-extra-' . $k; $it[] = $c0; }
+    $x['home']['individualizado']['itens'] = $it;
+}), true), '9 itens passam do limite');
+t(in_array('home.individualizado.itens.2.poster', $campos_ruins(function (&$x) { unset($x['home']['individualizado']['itens'][2]['poster']); }), true), 'vídeo sem poster é recusado');
+t(in_array('home.individualizado.titulo', $campos_ruins(function (&$x) { $x['home']['individualizado']['titulo'] = ''; }), true), 'título vazio é recusado');
+t(in_array('home.individualizado.itens.0.antes_depois', $campos_ruins(function (&$x) { $x['home']['individualizado']['itens'][0]['antes_depois'] = 'sim'; }), true), 'antes_depois que não é verdadeiro/falso é recusado');
+t(in_array('home.individualizado.itens.0.arquivo', $campos_ruins(function (&$x) { $x['home']['individualizado']['itens'][0]['arquivo'] = '../x.webp'; }), true), 'arquivo com .. é recusado');
+t(in_array('home.individualizado.itens.0.arquivo', $campos_ruins(function (&$x) { $x['home']['individualizado']['itens'][0]['arquivo'] = 'assets/results/x.mp4'; }), true), 'foto com arquivo .mp4 é recusada');
+t(strpos($sitemap, 'assets/results/individualizado-1.webp') !== false && strpos($sitemap, 'assets/posteres/individualizado-corrente.webp') !== false, 'sitemap lista as imagens de individualizado');
+t(in_array('assets/results/individualizado-liposhape.mp4', conteudo_midias_usadas($padrao), true), 'mídias usadas inclui o vídeo de individualizado');
+
 config_definir(null);
 conteudo_cache_limpar();
 

@@ -208,7 +208,7 @@ function conteudo_validar(array $c): array
     $midia = static function ($v, string $campo, string $nome) use ($erro): void {
         $ok_assets = is_string($v) && preg_match('#^assets/[A-Za-z0-9_./-]+$#', $v) && !str_contains($v, '..') && !str_contains($v, '//') && $v[strlen('assets/')] !== '.';
         if (!$ok_assets && !(is_string($v) && midia_resto($v) !== null)) {
-            $erro($campo, "O arquivo de $nome não é válido.");
+            $erro($campo, "O arquivo escolhido para $nome não é válido.");
         }
     };
     $ids = static function (array $lista, string $campo, string $nome) use ($erro): void {
@@ -527,6 +527,49 @@ function conteudo_validar(array $c): array
                     $inteiro($x[$lado]['altura'] ?? null, "$p.$lado.altura", 'altura da foto');
                     if (is_array($x[$lado]['enquadramento'] ?? null) && array_key_exists('automatico', $x[$lado]['enquadramento'])) {
                         $logico($x[$lado]['enquadramento']['automatico'], "$p.$lado.enquadramento.automatico", 'de enquadramento automático');
+                    }
+                }
+            }
+        }
+    }
+
+    // Tratamento individual (só valida se a parte existir; versões antigas do histórico não têm)
+    if (array_key_exists('individualizado', $h)) {
+        $ind = $h['individualizado'];
+        if (!is_array($ind)) {
+            $erro('home.individualizado', 'A parte "Tratamento individual" está no formato errado.');
+        } else {
+            $texto($ind['rotulo'] ?? '', 'home.individualizado.rotulo', LIMITE_ROTULO, 'O rótulo de "Tratamento individual"', false);
+            $texto($ind['titulo'] ?? null, 'home.individualizado.titulo', LIMITE_TITULO, 'O título de "Tratamento individual"');
+            $texto($ind['texto'] ?? '', 'home.individualizado.texto', 200, 'A frase de "Tratamento individual"', false);
+            if ($limite_lista($ind['itens'] ?? null, 'home.individualizado.itens', 8, 'fotos e vídeos')) {
+                $ids($ind['itens'], 'home.individualizado.itens', 'a foto ou o vídeo');
+                foreach ($ind['itens'] as $n => $x) {
+                    $p = "home.individualizado.itens.$n";
+                    $tipo = is_array($x) ? ($x['tipo'] ?? null) : null;
+                    if ($tipo !== 'foto' && $tipo !== 'video') {
+                        $erro("$p.tipo", 'O tipo da foto ou do vídeo é inválido.');
+                        continue;
+                    }
+                    $texto($x['rotulo'] ?? '', "$p.rotulo", LIMITE_ROTULO, 'O nome do tratamento', false);
+                    $nome_arq = $tipo === 'video' ? 'o vídeo' : 'a foto';
+                    $midia($x['arquivo'] ?? null, "$p.arquivo", $nome_arq);
+                    $ext_ok = is_string($x['arquivo'] ?? null) && preg_match($tipo === 'video' ? '/\.mp4$/i' : '/\.(webp|jpe?g|png)$/i', $x['arquivo']) === 1;
+                    if (!$ext_ok && is_string($x['arquivo'] ?? null)) {
+                        $erro("$p.arquivo", "O arquivo escolhido para $nome_arq não é válido.");
+                    }
+                    $inteiro($x['largura'] ?? null, "$p.largura", 'largura da foto ou do vídeo');
+                    $inteiro($x['altura'] ?? null, "$p.altura", 'altura da foto ou do vídeo');
+                    if ($tipo === 'video') {
+                        $midia($x['poster'] ?? null, "$p.poster", 'a capa do vídeo');
+                        if (is_string($x['poster'] ?? null) && preg_match('/\.(webp|jpe?g|png)$/i', $x['poster']) !== 1) {
+                            $erro("$p.poster", 'O arquivo escolhido para a capa do vídeo não é válido.');
+                        }
+                    } else {
+                        $texto($x['alt'] ?? '', "$p.alt", 160, 'O texto alternativo', false);
+                        if (array_key_exists('antes_depois', $x)) {
+                            $logico($x['antes_depois'], "$p.antes_depois", 'de mostrar Antes e Depois');
+                        }
                     }
                 }
             }

@@ -222,6 +222,7 @@ Arquivos:
     },
     "procedimentos": {"rotulo": "", "titulo": "", "itens": [{"id": "proc-1", "titulo": "", "texto": ""}]},
     "resultados": {"rotulo": "Transformações reais", "titulo": "", "texto_ver_mais": ""},
+    "individualizado": {"rotulo": "", "titulo": "", "texto": "", "itens": [{"id": "ind-foto-1", "tipo": "foto", "rotulo": "", "arquivo": "", "largura": 0, "altura": 0, "alt": "", "antes_depois": true}, {"id": "ind-video-1", "tipo": "video", "rotulo": "", "arquivo": "", "poster": "", "largura": 0, "altura": 0}]},
     "cursos": {
       "rotulo": "Formação profissional", "titulo": "", "descricao": "",
       "itens": [{"id": "curso-metodo", "titulo": "", "carga_horaria": "Carga horária: 10 horas", "descricao": "",
@@ -282,6 +283,7 @@ Arquivos:
     - Limpeza: 2 comparadores
     - Ultrassom: foto `ultrassom-antes1` + vídeo `ultrassom-depois1` "Depois"
     - Corrente: vídeos `corrente-1` e `corrente-2`
+- **Tratamento individual (home.individualizado):** chave opcional na validação (versões antigas não têm). A ordem da lista é a ordem no site. Lista vazia esconde a seção. Vídeo sempre com poster.
 - **Vídeo:**
   - `aspect-ratio` escrito como `largura/altura`, sem simplificar (576/1024).
   - Sempre `preload="none" playsinline controls`, com `poster` obrigatório.
@@ -293,7 +295,7 @@ Arquivos:
   | rotulo | 40 |
   | parágrafo | 600 |
   | depoimento | 400 |
-  | itens | procedimentos 12 · depoimentos 12 · cursos 4 · resultados 60 · categorias 10 |
+  | itens | procedimentos 12 · depoimentos 12 · cursos 4 · resultados 60 · categorias 10 · individualizado 8 |
 
 - **`revisao`:** inteiro que sobe a cada salvamento; serve para o 409.
 
