@@ -206,7 +206,8 @@ parcial('estilo-base');
   .res-ver-desktop { display: inline-flex; grid-column: 10 / 13; justify-self: end; }
   #resultados-grid { margin-top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; overflow: visible; }
   #resultados-grid > * { flex: none; }
-  #resultados .carrossel-ctl, #ver-mais-mobile { display: none; }
+  #resultados .carrossel-ctl { display: none; }
+  #ver-mais-mobile { display: flex; width: fit-content; min-width: 320px; margin: 72px auto 0; }
 
   .ind { padding: 144px 0 120px; }
   .ind-topo { max-width: 820px; }
